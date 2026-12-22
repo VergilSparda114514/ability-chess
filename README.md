@@ -14,6 +14,11 @@ make -j$(nproc)
 ./chess
 ```
 
+### 3rd party libraries
+
+* [raylib](https://github.com/raysan5/raylib/)
+* [raylib-extras](https://github.com/raylib-extras/examples-c/) for loading SVGs
+
 ### TODO
 
 * [ ] A lot
