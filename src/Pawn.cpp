@@ -2,5 +2,5 @@
 
 std::vector<Coordinate> Pawn::GeneratePossibleMoves(const Board<Piece> &board) const
 {
-    return {};
+    return Piece::GeneratePossibleMoves(board);
 }

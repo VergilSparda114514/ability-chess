@@ -21,7 +21,7 @@ class Piece
 public:
     std::vector<Coordinate> GenerateLegalMoves(const Board<Piece>& board) const;
     void Render() const;
-private:
+protected:
     virtual std::vector<Coordinate> GeneratePossibleMoves(const Board<Piece>& board) const = 0;
 public:
     std::string key{};

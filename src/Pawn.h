@@ -4,6 +4,6 @@
 
 class Pawn : public Piece
 {
-private:
+protected:
     virtual std::vector<Coordinate> GeneratePossibleMoves(const Board<Piece>& board) const override;
 };
