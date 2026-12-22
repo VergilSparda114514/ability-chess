@@ -1,0 +1,9 @@
+#pragma once
+
+#include "Piece.h"
+
+class Rook : public Piece
+{
+private:
+    virtual std::vector<Coordinate> GeneratePossibleMoves(const Board<Piece>& board) const override;
+};
