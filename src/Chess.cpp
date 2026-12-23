@@ -26,37 +26,37 @@ Board<Piece> FromFEN(const std::string& fen)
 
             else
             {
-                std::unique_ptr<Piece> piece{};
+                std::shared_ptr<Piece> piece{};
 
                 switch (std::tolower(c))
                 {
                 case 'p':
-                    piece = std::make_unique<Pawn>();
+                    piece = std::make_shared<Pawn>();
                     piece->movement = Movement::Single | Movement::File;
 
                     break;
                 case 'n':
-                    piece = std::make_unique<Knight>();
+                    piece = std::make_shared<Knight>();
                     piece->movement = Movement::Single | Movement::Jump;
                     
                     break;
                 case 'b':
-                    piece = std::make_unique<Bishop>();
+                    piece = std::make_shared<Bishop>();
                     piece->movement = Movement::Multiple | Movement::Diagonal;
                     
                     break;
                 case 'r':
-                    piece = std::make_unique<Rook>();
+                    piece = std::make_shared<Rook>();
                     piece->movement = Movement::Multiple | Movement::File | Movement::Rank;
                     
                     break;
                 case 'q':
-                    piece = std::make_unique<Queen>();
+                    piece = std::make_shared<Queen>();
                     piece->movement = Movement::Multiple | Movement::File | Movement::Rank | Movement::Diagonal;
                     
                     break;
                 case 'k':
-                    piece = std::make_unique<King>();
+                    piece = std::make_shared<King>();
                     piece->movement = Movement::Single | Movement::File | Movement::Rank | Movement::Diagonal;
                     
                     break;

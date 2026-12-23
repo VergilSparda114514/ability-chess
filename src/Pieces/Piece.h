@@ -1,6 +1,6 @@
 #pragma once
 
-#include "Board.h"
+#include "../Board.h"
 
 #include <cstdint>
 #include <vector>
@@ -19,23 +19,13 @@ enum Movement : uint32_t
 class Piece
 {
 public:
-    std::vector<Coordinate> GenerateLegalMoves(const Board<Piece>& board) const;
-    void Render() const;
-protected:
-    virtual std::vector<Coordinate> GeneratePossibleMoves(const Board<Piece>& board) const = 0;
+    virtual void GenerateMoves(const Board<Piece>& board);
+    void Render(PieceColor playerColor) const;
 public:
     std::string key{};
+    std::vector<Coordinate> moves{};
     
-    union
-    {
-        Coordinate coordinate{};
-        struct
-        {
-            int x;
-            int y;
-        };
-    };
-
+    Coordinate coordinate{};
     bool moved = false;
 
     uint32_t movement = Movement::None;
