@@ -36,7 +36,7 @@ template <class Piece>
 class Board
 {
 public:
-    void Update(PieceColor playerColor);
+    bool Update(PieceColor playerColor);
     void Render(PieceColor playerColor) const;
 
     void AddPiece(std::shared_ptr<Piece> piece);
@@ -58,7 +58,7 @@ private:
 };
 
 template <class Piece>
-void Board<Piece>::Update(PieceColor playerColor)
+bool Board<Piece>::Update(PieceColor playerColor)
 {
     auto [mouseX, mouseY] = GetMousePosition();
     int x = mouseX / g_SquareSize;
@@ -104,6 +104,8 @@ void Board<Piece>::Update(PieceColor playerColor)
                     m_Selected = (*piece)->color == playerColor ? *piece : nullptr;
                 }
             }
+
+            return moved;
         }
 
         else
@@ -116,6 +118,8 @@ void Board<Piece>::Update(PieceColor playerColor)
             }
         }
     }
+
+    return false;
 }
 
 template <class Piece>

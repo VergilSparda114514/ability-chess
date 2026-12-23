@@ -26,7 +26,11 @@ int main()
             player = !player;
         }
         
-        board.Update(static_cast<PieceColor>(player));
+        if (board.Update(static_cast<PieceColor>(player)))
+        {
+            player = !player;
+        }
+        
         board.Render(static_cast<PieceColor>(player));
 
         EndDrawing();
