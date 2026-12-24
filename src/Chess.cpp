@@ -1,4 +1,5 @@
 #include "Chess.h"
+#include "Board.h"
 
 #include <cctype>
 #include <memory>
@@ -15,58 +16,44 @@ Board<Piece> FromFEN(const std::string& fen)
 
     while (std::getline(ss, rank, '/'))
     {
-        for (int j = 0; j < rank.length(); j++)
+        int x = 0;
+
+        for (int j = 0; j < rank.length(); j++, x++)
         {
             char c = rank[j];
 
             if (c >= '0' && c <= '9')
             {
-                j += std::stoi(rank.substr(j, 1)) - 1;
+                x += std::stoi(rank.substr(j, 1)) - 1;
             }
 
             else
             {
                 std::shared_ptr<Piece> piece{};
+                Coordinate coordinate = { x, i };
+                PieceColor color = std::isupper(c) ? PieceColor::White : PieceColor::Black;
 
                 switch (std::tolower(c))
                 {
                 case 'p':
-                    piece = std::make_shared<Pawn>();
-                    piece->movement = Movement::Single | Movement::File;
-
+                    board.AddPiece(std::make_shared<Pawn>(color, coordinate));
                     break;
                 case 'n':
-                    piece = std::make_shared<Knight>();
-                    piece->movement = Movement::Single | Movement::Jump;
-                    
+                    board.AddPiece(std::make_shared<Knight>(color, coordinate));
                     break;
                 case 'b':
-                    piece = std::make_shared<Bishop>();
-                    piece->movement = Movement::Multiple | Movement::Diagonal;
-                    
+                    board.AddPiece(std::make_shared<Bishop>(color, coordinate));
                     break;
                 case 'r':
-                    piece = std::make_shared<Rook>();
-                    piece->movement = Movement::Multiple | Movement::File | Movement::Rank;
-                    
+                    board.AddPiece(std::make_shared<Rook>(color, coordinate));
                     break;
                 case 'q':
-                    piece = std::make_shared<Queen>();
-                    piece->movement = Movement::Multiple | Movement::File | Movement::Rank | Movement::Diagonal;
-                    
+                    board.AddPiece(std::make_shared<Queen>(color, coordinate));
                     break;
                 case 'k':
-                    piece = std::make_shared<King>();
-                    piece->movement = Movement::Single | Movement::File | Movement::Rank | Movement::Diagonal;
-                    
+                    board.AddPiece(std::make_shared<King>(color, coordinate));
                     break;
                 }
-                
-                piece->key = c;
-                piece->color = std::islower(c) ? PieceColor::Black : PieceColor::White;
-                piece->coordinate = { j, i };
-
-                board.AddPiece(std::move(piece));
             }
         }
 

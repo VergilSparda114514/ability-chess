@@ -20,6 +20,8 @@ class Piece
 {
 public:
     virtual void GenerateMoves(const Board<Piece>& board);
+    virtual void Move(Coordinate coord, Board<Piece>& board);
+    
     void Render(PieceColor playerColor) const;
 public:
     std::string key{};

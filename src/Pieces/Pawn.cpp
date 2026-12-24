@@ -1,4 +1,17 @@
 #include "Pawn.h"
+#include "Piece.h"
+#include <cctype>
+#include <iostream>
+#include <memory>
+#include <optional>
+
+Pawn::Pawn(PieceColor pieceColor, Coordinate coord)
+{
+    key = pieceColor == PieceColor::White ? "P" : "p";
+    coordinate = coord;
+    movement = Movement::Single | Movement::Rank;
+    color = pieceColor;
+}
 
 void Pawn::GenerateMoves(const Board<Piece> &board)
 {
@@ -13,16 +26,23 @@ void Pawn::GenerateMoves(const Board<Piece> &board)
         
         if (!moved && !board.at(move.x, move.y + direction))
         {
-            moves.emplace_back(move.x, move.y + direction);
+            m_DoubleAdvance = { move.x, move.y + direction };
+            moves.emplace_back(m_DoubleAdvance);
         }
     }
+    
+    if (m_EnPassant)
+    {
+        moves.emplace_back(*m_EnPassant);
+        m_EnPassant = std::nullopt;
+    }
 
-    auto captureLeft = board.at(move.x - 1, move.y);
-    auto captureRight = board.at(move.x + 1, move.y);
+    std::shared_ptr<Piece> captureLeft = board.at(move.x - 1, move.y);
+    std::shared_ptr<Piece> captureRight = board.at(move.x + 1, move.y);
 
     if (captureLeft)
     {
-        if (captureLeft->get()->color != color)
+        if (captureLeft->color != color)
         {
             moves.emplace_back(move.x - 1, move.y);
         }
@@ -30,9 +50,47 @@ void Pawn::GenerateMoves(const Board<Piece> &board)
 
     if (captureRight)
     {
-        if (captureRight->get()->color != color)
+        if (captureRight->color != color)
         {
             moves.emplace_back(move.x + 1, move.y);
         }
+    }
+}
+
+void Pawn::Move(Coordinate coord, Board<Piece>& board)
+{
+    bool enPassant = !moved && coord == m_DoubleAdvance;
+
+    Piece::Move(coord, board);
+
+    Coordinate behind = { coordinate.x, coordinate.y + (color == PieceColor::White ? 1 : -1) };
+    std::shared_ptr<Pawn> enPassantCapture = std::dynamic_pointer_cast<Pawn>(board.at(behind));
+
+    if (enPassantCapture && enPassantCapture->color != color)
+    {
+        board.Capture(behind); // TODO
+    }
+
+    if (enPassant)
+    {
+        std::shared_ptr<Pawn> left = std::dynamic_pointer_cast<Pawn>(board.at(coordinate.x - 1, coordinate.y));
+        std::shared_ptr<Pawn> right = std::dynamic_pointer_cast<Pawn>(board.at(coordinate.x + 1, coordinate.y));
+
+        if (left && left->color != color)
+        {
+            left->m_EnPassant = { coordinate.x, coordinate.y + (color == PieceColor::White ? 1 : -1) };
+        }
+
+        if (right && right->color != color)
+        {
+            right->m_EnPassant = { coordinate.x, coordinate.y + (color == PieceColor::White ? 1 : -1) };
+        }
+    }
+
+    int promotionY = color == PieceColor::White ? 0 : board.GetHeight() - 1;
+
+    if (coord.y == promotionY)
+    {
+        board.Promote(coordinate);
     }
 }

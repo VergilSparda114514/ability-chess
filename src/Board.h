@@ -1,13 +1,12 @@
 #pragma once
 
-#include <algorithm>
+#include "ResourceManager.h"
 #include <raylib.h>
 
 #include <iostream>
 #include <memory>
 #include <vector>
 #include <format>
-#include <optional>
 
 static constexpr int g_BoardWidth = 8;
 static constexpr int g_BoardHeight = 8;
@@ -37,22 +36,27 @@ class Board
 {
 public:
     bool Update(PieceColor playerColor);
-    void Render(PieceColor playerColor) const;
+    void Render(PieceColor playerColor);
 
     void AddPiece(std::shared_ptr<Piece> piece);
+    void Capture(Coordinate coordinate);
+    void Promote(Coordinate coordinate);
     void GenerateMoves();
 
-    std::optional<std::shared_ptr<Piece>> at(Coordinate coord) const noexcept;
-    std::optional<std::shared_ptr<Piece>> at(int x, int y) const noexcept { return at({ x, y }); }
+    std::shared_ptr<Piece> at(Coordinate coord) const noexcept;
+    std::shared_ptr<Piece> at(int x, int y) const noexcept { return at({ x, y }); }
 
     static constexpr int GetWidth() noexcept { return g_BoardWidth; }
     static constexpr int GetHeight() noexcept { return g_BoardHeight; }
     
     static constexpr Coordinate MirrorCoordinate(Coordinate coordinate, bool mirrorY, PieceColor playerColor) noexcept;
     static constexpr Coordinate MirrorCoordinate(int x, int y, bool mirrorY, PieceColor playerColor) noexcept { return MirrorCoordinate({ x, y }, mirrorY, playerColor); }
+public:
+    bool promoting = false;
+    Coordinate promotionSquare{};
 private:
-    PieceColor m_Turn = PieceColor::White;
     std::vector<std::shared_ptr<Piece>> m_Pieces{};
+    std::vector<std::shared_ptr<Piece>> m_Captures{};
 
     std::shared_ptr<Piece> m_Selected = nullptr;
 };
@@ -78,15 +82,14 @@ bool Board<Piece>::Update(PieceColor playerColor)
                 {
                     moved = true;
 
-                    std::shared_ptr<Piece> piece = at(move).value_or(nullptr);
+                    std::shared_ptr<Piece> piece = at(move);
 
                     if (piece)
                     {
-                        m_Pieces.erase(std::ranges::find_if(m_Pieces, [piece](std::shared_ptr<Piece> ptr) { return ptr == piece; }));
+                        Capture(piece->coordinate);
                     }
 
-                    m_Selected->coordinate = coordinate;
-                    m_Selected->moved = true;
+                    m_Selected->Move(coordinate, *this);
                     m_Selected = nullptr;
                     
                     GenerateMoves();
@@ -97,25 +100,17 @@ bool Board<Piece>::Update(PieceColor playerColor)
 
             if (!moved)
             {
-                auto piece = at(coordinate);
-
-                if (piece)
-                {
-                    m_Selected = (*piece)->color == playerColor ? *piece : nullptr;
-                }
+                std::shared_ptr<Piece> piece = at(coordinate);
+                m_Selected = piece && piece->color == playerColor ? piece : nullptr;
             }
 
-            return moved;
+            return moved && !promoting;
         }
 
         else
         {
-            auto piece = at(coordinate);
-
-            if (piece)
-            {
-                m_Selected = (*piece)->color == playerColor ? *piece : nullptr;
-            }
+            std::shared_ptr<Piece> piece = at(coordinate);
+            m_Selected = piece && piece->color == playerColor ? piece : nullptr;
         }
     }
 
@@ -123,8 +118,10 @@ bool Board<Piece>::Update(PieceColor playerColor)
 }
 
 template <class Piece>
-void Board<Piece>::Render(PieceColor playerColor) const
+void Board<Piece>::Render(PieceColor playerColor)
 {
+    m_Captures.clear();
+
     for (int i = 0; i < g_BoardHeight; i++)
     {
         for (int j = 0; j < g_BoardWidth; j++)
@@ -137,7 +134,7 @@ void Board<Piece>::Render(PieceColor playerColor) const
             auto [file, rank] = MirrorCoordinate(j, i, true, playerColor);
             
             if (j == 0)
-            {   
+            {
                 DrawText(std::format("{}", rank + 1).c_str(), g_FontPadding, i * g_SquareSize, g_FontSize, otherColor);
             }
 
@@ -169,8 +166,30 @@ void Board<Piece>::Render(PieceColor playerColor) const
 template <class Piece>
 void Board<Piece>::AddPiece(std::shared_ptr<Piece> piece)
 {
-    m_Pieces.emplace_back(std::move(piece));
+    m_Pieces.emplace_back(piece);
     GenerateMoves();
+}
+
+template <class Piece>
+void Board<Piece>::Capture(Coordinate coordinate)
+{
+    for (std::shared_ptr<Piece> piece : m_Pieces)
+    {
+        if (piece->coordinate == coordinate)
+        {
+            m_Pieces.erase(std::ranges::find(m_Pieces, piece));
+            m_Captures.emplace_back(piece);
+            
+            break;
+        }
+    }
+}
+
+template <class Piece>
+void Board<Piece>::Promote(Coordinate coordinate)
+{
+    promoting = true;
+    promotionSquare = coordinate;
 }
 
 template <class Piece>
@@ -183,7 +202,7 @@ void Board<Piece>::GenerateMoves()
 }
 
 template <class Piece>
-std::optional<std::shared_ptr<Piece>> Board<Piece>::at(Coordinate coord) const noexcept
+std::shared_ptr<Piece> Board<Piece>::at(Coordinate coord) const noexcept
 {
     for (const auto& piece : m_Pieces)
     {
@@ -193,7 +212,7 @@ std::optional<std::shared_ptr<Piece>> Board<Piece>::at(Coordinate coord) const n
         }
     }
 
-    return std::nullopt;
+    return nullptr;
 }
 
 template <class Piece>

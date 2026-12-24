@@ -4,6 +4,7 @@
 
 #include <array>
 #include <cstddef>
+#include <memory>
 
 static constexpr std::array<Coordinate, 2> fileDirections = { Coordinate{ 0, -1 }, Coordinate{ 0, 1 } };
 static constexpr std::array<Coordinate, 2> rankDirections = { Coordinate{ -1, 0 }, Coordinate{ 1, 0 } };
@@ -36,13 +37,13 @@ static void GetPossibleMoves(Coordinate coordinate, const std::array<Coordinate,
 
         while (x >= 0 && x < board.GetWidth() && y >= 0 && y < board.GetHeight())
         {
-            auto piece = board.at(x, y);
+            std::shared_ptr<Piece> piece = board.at(x, y);
             
             if (piece)
             {
-                if (piece->get()->color != color)
+                if (piece->color != color)
                 {
-                    moves.emplace_back(x, y);   
+                    moves.emplace_back(x, y);
                 }
 
                 break;
@@ -59,6 +60,12 @@ static void GetPossibleMoves(Coordinate coordinate, const std::array<Coordinate,
             y += direction.y;
         }
     }
+}
+
+void Piece::Move(Coordinate coord, Board<Piece>& board)
+{
+    coordinate = coord;
+    moved = true;
 }
 
 void Piece::GenerateMoves(const Board<Piece>& board)
