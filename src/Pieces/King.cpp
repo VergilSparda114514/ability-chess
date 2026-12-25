@@ -23,15 +23,15 @@ void King::GenerateMoves(const Board<Piece> &board)
     }
 }
 
-void King::Move(Coordinate coord, Board<Piece>& board)
+void King::Move(Coordinate coord, std::shared_ptr<Piece> capture, Board<Piece>& board)
 {
-    Piece::Move(coord, board);
+    Piece::Move(coord, capture, board);
     
     for (auto& castle : m_Castles)
     {
         if (std::get<0>(castle) == coord)
         {
-            std::get<2>(castle)->Move({ coordinate.x + std::get<1>(castle), coordinate.y }, board);
+            std::get<2>(castle)->Move({ coordinate.x + std::get<1>(castle), coordinate.y }, capture, board);
         }
     }
 }

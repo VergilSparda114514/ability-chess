@@ -1,6 +1,7 @@
 #include "Pawn.h"
 #include "Piece.h"
 #include <cctype>
+#include <ios>
 #include <iostream>
 #include <memory>
 #include <optional>
@@ -57,18 +58,19 @@ void Pawn::GenerateMoves(const Board<Piece> &board)
     }
 }
 
-void Pawn::Move(Coordinate coord, Board<Piece>& board)
+void Pawn::Move(Coordinate coord, std::shared_ptr<Piece> capture, Board<Piece>& board)
 {
+    bool isCapture = capture != nullptr;
     bool enPassant = !moved && coord == m_DoubleAdvance;
 
-    Piece::Move(coord, board);
+    Piece::Move(coord, capture, board);
 
     Coordinate behind = { coordinate.x, coordinate.y + (color == PieceColor::White ? 1 : -1) };
     std::shared_ptr<Pawn> enPassantCapture = std::dynamic_pointer_cast<Pawn>(board.at(behind));
 
-    if (enPassantCapture && enPassantCapture->color != color)
+    if (!isCapture && enPassantCapture && enPassantCapture->color != color)
     {
-        board.Capture(behind); // TODO
+        board.Capture(behind);
     }
 
     if (enPassant)

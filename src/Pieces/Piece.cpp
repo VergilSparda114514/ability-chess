@@ -62,8 +62,13 @@ static void GetPossibleMoves(Coordinate coordinate, const std::array<Coordinate,
     }
 }
 
-void Piece::Move(Coordinate coord, Board<Piece>& board)
+void Piece::Move(Coordinate coord, std::shared_ptr<Piece> capture, Board<Piece>& board)
 {
+    if (capture)
+    {
+        board.Capture(coord);
+    }
+
     coordinate = coord;
     moved = true;
 }

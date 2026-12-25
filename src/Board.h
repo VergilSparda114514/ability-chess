@@ -82,14 +82,7 @@ bool Board<Piece>::Update(PieceColor playerColor)
                 {
                     moved = true;
 
-                    std::shared_ptr<Piece> piece = at(move);
-
-                    if (piece)
-                    {
-                        Capture(piece->coordinate);
-                    }
-
-                    m_Selected->Move(coordinate, *this);
+                    m_Selected->Move(coordinate, at(move), *this);
                     m_Selected = nullptr;
                     
                     GenerateMoves();

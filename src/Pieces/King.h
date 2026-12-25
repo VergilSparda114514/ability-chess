@@ -8,7 +8,7 @@ public:
     King(PieceColor pieceColor = PieceColor::White, Coordinate coord = {});
 
     virtual void GenerateMoves(const Board<Piece>& board) override;
-    virtual void Move(Coordinate coord, Board<Piece>& board) override;
+    virtual void Move(Coordinate coord, std::shared_ptr<Piece> capture, Board<Piece>& board) override;
 private:
     void TryCastle(int direction, int length, const Board<Piece>& board);
 

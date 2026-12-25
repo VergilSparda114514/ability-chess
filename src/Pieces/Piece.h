@@ -3,6 +3,7 @@
 #include "../Board.h"
 
 #include <cstdint>
+#include <memory>
 #include <vector>
 
 enum Movement : uint32_t
@@ -20,7 +21,7 @@ class Piece
 {
 public:
     virtual void GenerateMoves(const Board<Piece>& board);
-    virtual void Move(Coordinate coord, Board<Piece>& board);
+    virtual void Move(Coordinate coord, std::shared_ptr<Piece> capture, Board<Piece>& board);
     
     void Render(PieceColor playerColor) const;
 public:
